@@ -21,12 +21,13 @@ export async function POST(request: Request) {
   if (!supabase) return NextResponse.json({ error: "Supabase is not configured." }, { status: 500 });
 
   try {
-    const body = (await request.json()) as { name?: unknown; type?: unknown; size?: unknown; folder?: unknown };
-    const { name, type, size, folder } = body;
+    const body = (await request.json()) as { name?: unknown; type?: unknown; size?: unknown; folder?: unknown; kind?: unknown };
+    const { name, type, size, folder, kind } = body;
     if (typeof name !== "string" || !name.trim() || typeof type !== "string" || typeof size !== "number") {
       return NextResponse.json({ error: "File name, type, and size are required." }, { status: 400 });
     }
-    if (!allowedMimeTypes.has(type)) {
+    const isSvgIcon = kind === "icon" && type === "image/svg+xml";
+    if (!allowedMimeTypes.has(type) && !isSvgIcon) {
       return NextResponse.json({ error: "Only image and video uploads are supported." }, { status: 400 });
     }
     if (!Number.isFinite(size) || size <= 0 || size > maxUploadSize) {

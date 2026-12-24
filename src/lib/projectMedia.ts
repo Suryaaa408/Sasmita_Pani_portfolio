@@ -23,6 +23,18 @@ export function isAllowedProjectMediaUrl(value: string): boolean {
   return true;
 }
 
+export function isAllowedToolIconUrl(value: string): boolean {
+  if (/^\/tools\/[a-zA-Z0-9._-]+$/.test(value) && !value.includes("..")) return true;
+  if (!isAllowedProjectMediaUrl(value)) return false;
+  try {
+    const url = new URL(value);
+    return url.hostname.toLowerCase().endsWith(".supabase.co") &&
+      url.pathname.toLowerCase().includes("/storage/v1/object/public/");
+  } catch {
+    return false;
+  }
+}
+
 export function frameAspectRatio(frame?: string, kind: "cover" | "detail" = "cover") {
   const value = frame ?? (kind === "cover" ? "portrait" : "wide");
   const ratios: Record<string, string> = {

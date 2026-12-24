@@ -32,21 +32,6 @@ export const navLinks = [
   { label: "Contact", href: "#contact", id: "contact" },
 ];
 
-export const skills = [
-  "3D Modeling and Texturing",
-  "Lighting",
-  "Environment Design",
-];
-
-export const tools = [
-  { name: "Photoshop", icon: "/tools/photoshop.svg" },
-  { name: "3ds Max", icon: "/tools/3ds-max.svg" },
-  { name: "Maya", icon: "/tools/maya.svg" },
-  { name: "Substance", icon: "/tools/substance.svg" },
-  { name: "Blender", icon: "/tools/blender.svg" },
-  { name: "ZBrush", icon: "/tools/zbrush.svg" },
-];
-
 export const education = [
   {
     years: "2024 - 2026",

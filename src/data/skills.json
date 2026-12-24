@@ -1,0 +1,5 @@
+[
+  { "id": "3d-modeling-and-texturing", "name": "3D Modeling and Texturing", "sort_order": 0 },
+  { "id": "lighting", "name": "Lighting", "sort_order": 1 },
+  { "id": "environment-design", "name": "Environment Design", "sort_order": 2 }
+]

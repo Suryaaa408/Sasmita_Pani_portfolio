@@ -1,0 +1,8 @@
+[
+  { "id": "photoshop", "name": "Photoshop", "icon_url": "/tools/photoshop.svg", "sort_order": 0 },
+  { "id": "3ds-max", "name": "3ds Max", "icon_url": "/tools/3ds-max.svg", "sort_order": 1 },
+  { "id": "maya", "name": "Maya", "icon_url": "/tools/maya.svg", "sort_order": 2 },
+  { "id": "substance", "name": "Substance", "icon_url": "/tools/substance.svg", "sort_order": 3 },
+  { "id": "blender", "name": "Blender", "icon_url": "/tools/blender.svg", "sort_order": 4 },
+  { "id": "zbrush", "name": "ZBrush", "icon_url": "/tools/zbrush.svg", "sort_order": 5 }
+]

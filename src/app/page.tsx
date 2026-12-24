@@ -7,10 +7,15 @@ import Work from "@/components/Work";
 import { getProjects } from "@/lib/projects";
 import { getCategories } from "@/lib/categories";
 import type { Project } from "@/data/content";
+import { getEditableItems, type SkillItem, type ToolItem } from "@/lib/siteContent";
+
+export const dynamic = "force-dynamic";
 
 export default async function Home() {
   let projects: Project[] = [];
   let categories: string[] = [];
+  let tools: ToolItem[] = [];
+  let skills: SkillItem[] = [];
   try {
     projects = await getProjects();
   } catch (error) {
@@ -21,13 +26,18 @@ export default async function Home() {
   } catch (error) {
     console.error("Could not load categories for the home page", error);
   }
+  try {
+    [tools, skills] = await Promise.all([getEditableItems("tools"), getEditableItems("skills")]);
+  } catch (error) {
+    console.error("Could not load tools and skills for the home page", error);
+  }
 
   return (
     <>
       <Navbar />
       <main>
         <Hero />
-        <About />
+        <About tools={tools} skills={skills} />
         <Work projects={projects} categories={categories} />
         <Contact />
       </main>

@@ -2,10 +2,11 @@
 
 import Image from "next/image";
 import { motion } from "framer-motion";
-import { artist, education, skills, tools } from "@/data/content";
+import { artist, education } from "@/data/content";
 import { Reveal } from "@/components/Reveal";
+import type { SkillItem, ToolItem } from "@/lib/siteContent";
 
-export default function About() {
+export default function About({ tools, skills }: { tools: ToolItem[]; skills: SkillItem[] }) {
   return (
     <section id="about" className="bg-cream">
       <div className="section-shell">
@@ -45,12 +46,12 @@ export default function About() {
               <Reveal delay={0.22}>
                 <h3 className="label-caps">Skills</h3>
                 <ul className="mt-5 flex flex-wrap gap-3" aria-label="Skills">
-                  {skills.map((skill) => (
+                {skills.map((skill) => (
                     <li
-                      key={skill}
+                      key={skill.id}
                       className="rounded-full border border-maroon/14 bg-cream px-4 py-2 text-sm font-semibold text-ink"
                     >
-                      {skill}
+                      {skill.name}
                     </li>
                   ))}
                 </ul>
@@ -61,18 +62,23 @@ export default function About() {
                 <ul className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2" aria-label="Tools">
                   {tools.map((tool) => (
                     <li
-                      key={tool.name}
+                      key={tool.id}
                       className="flex min-h-14 items-center gap-3 border border-maroon/14 bg-beige px-4 py-3 text-sm font-semibold text-maroon"
                     >
                       <span className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full border border-maroon/15 bg-cream">
-                        <Image
-                          src={tool.icon}
-                          alt=""
-                          width={20}
-                          height={20}
-                          className="h-5 w-5 object-contain"
-                          aria-hidden
-                        />
+                        {tool.icon_url ? (
+                          <Image
+                            src={tool.icon_url}
+                            alt=""
+                            width={20}
+                            height={20}
+                            unoptimized
+                            className="h-5 w-5 object-contain"
+                            aria-hidden
+                          />
+                        ) : (
+                          <span className="text-xs font-bold text-maroon" aria-hidden>{tool.name.trim().slice(0, 1).toUpperCase()}</span>
+                        )}
                       </span>
                       {tool.name}
                     </li>

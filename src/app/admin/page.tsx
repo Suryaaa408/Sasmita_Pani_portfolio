@@ -8,6 +8,7 @@ import { createClient } from "@supabase/supabase-js";
 import type { Project } from "@/data/content";
 import type { Category } from "@/lib/categories";
 import { isAllowedProjectMediaUrl } from "@/lib/projectMedia";
+import ToolsSkillsManager from "@/components/admin/ToolsSkillsManager";
 
 const frameOptions = ["4:5", "9:16", "1:1", "3:2", "16:9", "21:9"] as const;
 
@@ -649,6 +650,7 @@ export default function AdminPage() {
         </section>
 
         <section>
+          <ToolsSkillsManager />
           <div className="mb-10 border border-maroon/12 bg-cream p-5 sm:p-6">
             <h2 className="label-caps">Categories</h2>
             <form className="mt-4 flex flex-col gap-3 sm:flex-row" onSubmit={handleCreateCategory}>
