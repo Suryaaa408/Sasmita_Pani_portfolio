@@ -3,7 +3,6 @@
 import Image from "next/image";
 import { ChangeEvent, FormEvent, useEffect, useState } from "react";
 import { ArrowDown, ArrowUp, Pencil, Plus, Save, Trash2, Upload, X } from "lucide-react";
-import { createClient } from "@supabase/supabase-js";
 import type { SkillItem, ToolItem } from "@/lib/siteContent";
 
 async function responseData<T>(response: Response): Promise<T> {
@@ -18,16 +17,25 @@ async function uploadToolIcon(file: File) {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ name: file.name, type: file.type, size: file.size, folder: "tools", kind: "icon" }),
   });
-  const data = await responseData<{ path: string; token: string; publicUrl: string }>(response);
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  if (!supabaseUrl || !anonKey) throw new Error("Supabase browser configuration is missing.");
-  const bucket = process.env.NEXT_PUBLIC_SUPABASE_STORAGE_BUCKET ?? "project-media";
-  const { error } = await createClient(supabaseUrl, anonKey).storage.from(bucket).uploadToSignedUrl(data.path, data.token, file, {
-    contentType: file.type,
-    upsert: false,
+  const data = await responseData<{ signedUrl: string; publicUrl: string }>(response);
+  const formData = new FormData();
+  formData.append("cacheControl", "3600");
+  formData.append("", file);
+  const uploadResponse = await fetch(data.signedUrl, {
+    method: "PUT",
+    headers: { "x-upsert": "false" },
+    body: formData,
   });
-  if (error) throw new Error(error.message);
+  if (!uploadResponse.ok) {
+    let detail = "Storage rejected the icon upload.";
+    try {
+      const body = (await uploadResponse.json()) as { message?: string; error?: string };
+      detail = body.message ?? body.error ?? detail;
+    } catch {
+      // Use the generic storage response when the body is not JSON.
+    }
+    throw new Error(detail);
+  }
   return data.publicUrl;
 }
 
