@@ -3,14 +3,15 @@ export const artist = {
   eyebrow: "3D Artist · Portfolio 2025",
   headline: "Shaping quiet worlds, one polygon at a time.",
   intro:
-    "A character and environment artist building restrained cinematic worlds for games, product stories, and immersive brand moments.",
+    "A visual artist turns ideas and emotions into images and forms, using imagination and skill to inspire and connect people.",
   status: "Available for freelance & studio collaborations",
   portrait: "/About_Image.png",
   portraitAlt: "Studio portrait of Sasmita Pani",
   portraitCaption: "Personal archive, 2025",
   bio: [
-    "Hi, I'm Sasmita Pani, a passionate 3D Artist who believes that great design is more than creating visually appealing assets—it's about crafting experiences that connect with people. I approach every project with curiosity, creativity, and a constant desire to learn, turning ideas into immersive digital worlds.",
-    "With a strong foundation in 3D Modeling, Texturing, and Sculpting, I enjoy transforming concepts into detailed and believable visuals. My curiosity drives me to continuously refine my skills, explore new techniques, and stay inspired by the ever-evolving world of digital art.",
+    "Design is thinking made visual." – Saul Bass,
+    "I am a 3D visual artist dedicated to crafting immersive, believable digital worlds that connect with audiences. Driven by curiosity and creativity, I transform concepts into polished, high-quality visuals, with careful thought behind every creative choice.",
+    "My National Academic Award for Creative Illustration strengthened my confidence and inspired me to pursue new challenges, including competing in MAAC 24FPS as part of a team. The experience taught me to collaborate effectively, exchange ideas and contribute towards a shared creative vision.",
   ],
   email: "sasmita.pani048@gmail.com",
   socials: [
