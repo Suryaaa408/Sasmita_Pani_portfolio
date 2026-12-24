@@ -5,7 +5,7 @@ import Link from "next/link";
 import { AnimatePresence, motion, useMotionValue, useSpring, useTransform } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import { KeyboardEvent, useMemo, useRef, useState } from "react";
-import { projectCategories, type Project, type ProjectCategory } from "@/data/content";
+import { type Project, type ProjectCategory } from "@/data/content";
 import { Reveal } from "@/components/Reveal";
 import { frameAspectRatio } from "@/lib/projectMedia";
 
@@ -70,9 +70,10 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
   );
 }
 
-export default function Work({ projects }: { projects: Project[] }) {
+export default function Work({ projects, categories }: { projects: Project[]; categories: string[] }) {
   const [active, setActive] = useState<ProjectCategory>("All");
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const categoryTabs = useMemo(() => ["All", ...categories.filter((category) => category.toLowerCase() !== "all")], [categories]);
 
   const filtered = useMemo(
     () => (active === "All" ? projects : projects.filter((project) => project.category === active)),
@@ -85,7 +86,7 @@ export default function Work({ projects }: { projects: Project[] }) {
     }
 
     event.preventDefault();
-    const lastIndex = projectCategories.length - 1;
+    const lastIndex = categoryTabs.length - 1;
     const nextIndex =
       event.key === "Home"
         ? 0
@@ -98,7 +99,7 @@ export default function Work({ projects }: { projects: Project[] }) {
             : index === 0
               ? lastIndex
               : index - 1;
-    const nextCategory = projectCategories[nextIndex];
+    const nextCategory = categoryTabs[nextIndex];
 
     setActive(nextCategory);
     tabRefs.current[nextIndex]?.focus();
@@ -119,18 +120,18 @@ export default function Work({ projects }: { projects: Project[] }) {
 
           <Reveal delay={0.2} className="self-end">
             <div className="flex flex-wrap gap-2" role="tablist" aria-label="Project categories">
-              {projectCategories.map((category) => (
+              {categoryTabs.map((category, index) => (
                 <button
                   key={category}
                   ref={(node) => {
-                    tabRefs.current[projectCategories.indexOf(category)] = node;
+                    tabRefs.current[index] = node;
                   }}
                   type="button"
                   role="tab"
                   aria-selected={active === category}
                   tabIndex={active === category ? 0 : -1}
                   onClick={() => setActive(category)}
-                  onKeyDown={(event) => handleTabKeyDown(event, projectCategories.indexOf(category))}
+                  onKeyDown={(event) => handleTabKeyDown(event, index)}
                   className={`relative overflow-hidden border px-4 py-3 text-left text-[0.68rem] font-semibold uppercase tracking-[0.16em] transition-colors ${
                     active === category
                       ? "border-maroon text-cream"

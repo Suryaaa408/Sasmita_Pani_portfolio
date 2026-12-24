@@ -5,14 +5,15 @@ import Link from "next/link";
 import { ChangeEvent, FormEvent, ReactNode, useCallback, useEffect, useState } from "react";
 import { ArrowLeft, LockKeyhole, LogOut, Pencil, Plus, Trash2, Upload } from "lucide-react";
 import { createClient } from "@supabase/supabase-js";
-import { projectCategories, type Project } from "@/data/content";
+import type { Project } from "@/data/content";
+import type { Category } from "@/lib/categories";
 import { isAllowedProjectMediaUrl } from "@/lib/projectMedia";
 
 const frameOptions = ["4:5", "9:16", "1:1", "3:2", "16:9", "21:9"] as const;
 
 type ProjectFormState = {
   title: string;
-  category: Exclude<(typeof projectCategories)[number], "All">;
+  category: string;
   image: string;
   alt: string;
   frame: string;
@@ -22,9 +23,9 @@ type ProjectFormState = {
   toolsUsed: string;
 };
 
-const emptyForm = (): ProjectFormState => ({
+const emptyForm = (category = ""): ProjectFormState => ({
   title: "",
-  category: "Character Modeling",
+  category,
   image: "",
   alt: "",
   frame: "portrait",
@@ -33,10 +34,6 @@ const emptyForm = (): ProjectFormState => ({
   writeup: "",
   toolsUsed: "",
 });
-
-const categoryOptions = projectCategories.filter(
-  (category): category is Exclude<(typeof projectCategories)[number], "All"> => category !== "All",
-);
 
 type AuthStatus = "checking" | "authenticated" | "unauthenticated";
 
@@ -114,6 +111,8 @@ export default function AdminPage() {
   const [loggingIn, setLoggingIn] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
   const [projects, setProjects] = useState<Project[]>([]);
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [categoryName, setCategoryName] = useState("");
   const [form, setForm] = useState<ProjectFormState>(emptyForm);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -128,12 +127,18 @@ export default function AdminPage() {
     setError(null);
 
     try {
-      const response = await fetch("/api/projects");
-      if (!response.ok) {
-        throw new Error("Failed to load projects.");
-      }
-      const data = (await response.json()) as Project[];
-      setProjects(data);
+      const [projectsResponse, categoriesResponse] = await Promise.all([
+        fetch("/api/projects"),
+        fetch("/api/categories"),
+      ]);
+      if (!projectsResponse.ok || !categoriesResponse.ok) throw new Error("Failed to load admin data.");
+      const [projectData, categoryData] = await Promise.all([
+        projectsResponse.json() as Promise<Project[]>,
+        categoriesResponse.json() as Promise<Category[]>,
+      ]);
+      setProjects(projectData);
+      setCategories(categoryData);
+      setForm((current) => current.category ? current : emptyForm(categoryData[0]?.name ?? ""));
     } catch {
       setError("Could not load projects.");
     } finally {
@@ -213,6 +218,7 @@ export default function AdminPage() {
     } finally {
       resetForm();
       setProjects([]);
+      setCategories([]);
       setAuthStatus("unauthenticated");
       setLoggingOut(false);
     }
@@ -269,6 +275,53 @@ export default function AdminPage() {
     setMessage(null);
     setError(null);
     window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const handleCreateCategory = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const name = categoryName.trim();
+    if (!name || name.toLowerCase() === "all") {
+      setError("Enter a category name other than 'All'.");
+      return;
+    }
+    if (categories.some((category) => category.name.toLowerCase() === name.toLowerCase())) {
+      setError("That category already exists.");
+      return;
+    }
+
+    setError(null);
+    setMessage(null);
+    try {
+      const response = await fetch("/api/categories", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name }),
+      });
+      const data = (await response.json()) as Category | { error?: string };
+      if (!response.ok) throw new Error("error" in data ? data.error : "Could not create category.");
+      const created = data as Category;
+      setCategories((current) => [...current, created]);
+      setForm((current) => current.category ? current : { ...current, category: created.name });
+      setCategoryName("");
+      setMessage("Category created.");
+    } catch (createError) {
+      setError(createError instanceof Error ? createError.message : "Could not create category.");
+    }
+  };
+
+  const handleDeleteCategory = async (category: Category) => {
+    setError(null);
+    setMessage(null);
+    try {
+      const response = await fetch(`/api/categories/${category.id}`, { method: "DELETE" });
+      const data = (await response.json()) as { error?: string; success?: boolean };
+      if (!response.ok) throw new Error(data.error ?? "Could not delete category.");
+      setCategories((current) => current.filter((item) => item.id !== category.id));
+      setForm((current) => current.category === category.name ? { ...current, category: categories.find((item) => item.id !== category.id)?.name ?? "" } : current);
+      setMessage("Category deleted.");
+    } catch (deleteError) {
+      setError(deleteError instanceof Error ? deleteError.message : "Could not delete category.");
+    }
   };
 
   const handleDelete = async (id: string) => {
@@ -475,14 +528,14 @@ export default function AdminPage() {
                 onChange={(event) =>
                   setForm((current) => ({
                     ...current,
-                    category: event.target.value as ProjectFormState["category"],
+                    category: event.target.value,
                   }))
                 }
                 className="mt-2 w-full border border-maroon/18 bg-beige px-4 py-3 text-sm outline-none focus:border-maroon"
               >
-                {categoryOptions.map((category) => (
-                  <option key={category} value={category}>
-                    {category}
+                {categories.map((category) => (
+                  <option key={category.id} value={category.name}>
+                    {category.name}
                   </option>
                 ))}
               </select>
@@ -596,6 +649,42 @@ export default function AdminPage() {
         </section>
 
         <section>
+          <div className="mb-10 border border-maroon/12 bg-cream p-5 sm:p-6">
+            <h2 className="label-caps">Categories</h2>
+            <form className="mt-4 flex flex-col gap-3 sm:flex-row" onSubmit={handleCreateCategory}>
+              <input
+                value={categoryName}
+                onChange={(event) => setCategoryName(event.target.value)}
+                aria-label="New category name"
+                placeholder="New category name"
+                className="min-w-0 flex-1 border border-maroon/18 bg-beige px-4 py-3 text-sm outline-none focus:border-maroon"
+              />
+              <button type="submit" className="inline-flex items-center justify-center gap-2 border border-maroon bg-maroon px-5 py-3 text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-cream">
+                <Plus size={14} aria-hidden /> Add category
+              </button>
+            </form>
+            {categories.length === 0 ? (
+              <p className="mt-4 text-sm text-muted">No categories yet. Add one to assign projects.</p>
+            ) : (
+              <ul className="mt-4 divide-y divide-maroon/10">
+                {categories.map((category) => {
+                  const usageCount = projects.filter((project) => project.category.trim().toLowerCase() === category.name.trim().toLowerCase()).length;
+                  return (
+                    <li key={category.id} className="flex items-center justify-between gap-4 py-3">
+                      <div>
+                        <p className="text-sm font-semibold text-ink">{category.name}</p>
+                        <p className="mt-1 text-xs text-muted">Used by {usageCount} {usageCount === 1 ? "project" : "projects"}</p>
+                      </div>
+                      <button type="button" onClick={() => handleDeleteCategory(category)} className="inline-flex shrink-0 items-center gap-1 border border-red-200 px-3 py-2 text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-red-700">
+                        <Trash2 size={12} aria-hidden /> Delete
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </div>
+
           <h2 className="label-caps">Existing Projects</h2>
           {loading ? (
             <p className="mt-4 text-muted">Loading projects...</p>

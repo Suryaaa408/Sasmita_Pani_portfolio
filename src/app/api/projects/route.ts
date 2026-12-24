@@ -3,6 +3,7 @@ import type { Project } from "@/data/content";
 import { requireAdminAuth } from "@/lib/adminAuth";
 import { createProject, createProjectId, getProjects } from "@/lib/projects";
 import { isAllowedProjectMediaUrl } from "@/lib/projectMedia";
+import { findCategoryName } from "@/lib/categories";
 
 export async function GET() {
   const projects = await getProjects();
@@ -18,6 +19,8 @@ export async function POST(request: Request) {
 
   try {
     const body = (await request.json()) as Omit<Project, "id"> & { id?: string };
+    const category = await findCategoryName(body.category);
+    if (!category) return NextResponse.json({ error: "Choose an existing category." }, { status: 400 });
     const projects = await getProjects();
     const existingIds = projects.map((project) => project.id);
     const id = body.id?.trim() || createProjectId(body.title, existingIds);
@@ -33,7 +36,7 @@ export async function POST(request: Request) {
     const project: Project = {
       id,
       title: body.title.trim(),
-      category: body.category,
+      category,
       image: body.image.trim(),
       alt: body.alt.trim(),
       frame: body.frame || "portrait",

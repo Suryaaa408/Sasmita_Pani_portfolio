@@ -9,7 +9,7 @@ export const artist = {
   portraitAlt: "Studio portrait of Sasmita Pani",
   portraitCaption: "Personal archive, 2025",
   bio: [
-    "Design is thinking made visual." – Saul Bass,
+    "Design is thinking made visual. — Saul Bass",
     "I am a 3D visual artist dedicated to crafting immersive, believable digital worlds that connect with audiences. Driven by curiosity and creativity, I transform concepts into polished, high-quality visuals, with careful thought behind every creative choice.",
     "My National Academic Award for Creative Illustration strengthened my confidence and inspired me to pursue new challenges, including competing in MAAC 24FPS as part of a team. The experience taught me to collaborate effectively, exchange ideas and contribute towards a shared creative vision.",
   ],
@@ -60,20 +60,12 @@ export const education = [
   },
 ];
 
-export const projectCategories = [
-  "All",
-  "Character Modeling",
-  "Environment & Scenes",
-  "Product Visualization",
-  "Sculpting",
-] as const;
-
-export type ProjectCategory = (typeof projectCategories)[number];
+export type ProjectCategory = string;
 
 export type Project = {
   id: string;
   title: string;
-  category: Exclude<ProjectCategory, "All">;
+  category: ProjectCategory;
   image: string;
   alt: string;
   frame?: string;
