@@ -1,11 +1,9 @@
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar";
 import { getProjectById } from "@/lib/projects";
-import { frameAspectRatio } from "@/lib/projectMedia";
 import ProjectBody from "@/components/ProjectBody";
 import { hasProjectBodyContent } from "@/lib/projectBody";
 
@@ -55,10 +53,10 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
             <h1 className="mt-4 max-w-5xl font-display text-[clamp(2.5rem,5vw,4.75rem)] font-semibold leading-[0.98] text-ink">{project.title}</h1>
           </div>
 
-          <div className={`mt-10 border border-maroon/12 bg-sand ${project.frame === "original" ? "" : "relative overflow-hidden"}`} style={{ aspectRatio: frameAspectRatio(project.frame, "cover") }}>
-            {project.frame === "original" ? // eslint-disable-next-line @next/next/no-img-element -- Preserve the source image's intrinsic aspect ratio.
-              <img src={project.image} alt={project.alt} className="block h-auto w-full" /> : <Image src={project.image} alt={project.alt} fill priority className="object-contain" style={{ objectPosition: project.cropPosition ?? "center" }} sizes="100vw" />}
-          </div>
+          <figure className="mt-10">
+            {/* eslint-disable-next-line @next/next/no-img-element -- Intrinsic dimensions keep uncropped artwork at its source ratio. */}
+            <img src={project.image} alt={project.alt} className="mx-auto block h-auto w-auto max-h-[85vh] max-w-full" />
+          </figure>
 
           <div className="mt-14 grid gap-12 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-16">
             <article>
@@ -72,27 +70,24 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
             </aside>
           </div>
 
-          <div className="mt-16 grid gap-5 md:grid-cols-2">
+          <div className="mt-16 grid items-start gap-5 md:grid-cols-2">
             {project.detailImages.map((image, index) => (
-              <figure key={image} className={index === 0 ? "md:col-span-2" : ""}>
-                <div className="relative overflow-hidden border border-maroon/12 bg-sand" style={{ aspectRatio: frameAspectRatio(project.detailFrame, "detail") }}>
-                  {isVideoUrl(image) ? (
-                    <video
-                      src={image}
-                      controls
-                      className="h-full w-full object-contain"
-                      aria-label={`${project.title} process video ${index + 1}`}
-                    />
-                  ) : (
-                    <Image
-                      src={image}
-                      alt={`${project.title} process image ${index + 1}`}
-                      fill
-                      className="object-contain"
-                      sizes={index === 0 ? "100vw" : "(max-width: 768px) 100vw, 50vw"}
-                    />
-                  )}
-                </div>
+              <figure key={image} className={`self-start ${index === 0 ? "md:col-span-2" : ""}`}>
+                {isVideoUrl(image) ? (
+                  <video
+                    src={image}
+                    controls
+                    className="mx-auto block h-auto w-auto max-h-[85vh] max-w-full"
+                    aria-label={`${project.title} process video ${index + 1}`}
+                  />
+                ) : (
+                  // eslint-disable-next-line @next/next/no-img-element -- Intrinsic dimensions preserve every source image ratio.
+                  <img
+                    src={image}
+                    alt={`${project.title} process image ${index + 1}`}
+                    className="mx-auto block h-auto w-auto max-h-[85vh] max-w-full"
+                  />
+                )}
               </figure>
             ))}
           </div>
