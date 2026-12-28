@@ -6,7 +6,9 @@ import { isAllowedProjectMediaUrl } from "@/lib/projectMedia";
 import { findCategoryName } from "@/lib/categories";
 
 export async function GET() {
-  const projects = await getProjects();
+  const authError = await requireAdminAuth();
+  if (authError) return authError;
+  const projects = await getProjects({ includeDrafts: true });
   return NextResponse.json(projects);
 }
 
@@ -21,7 +23,7 @@ export async function POST(request: Request) {
     const body = (await request.json()) as Omit<Project, "id"> & { id?: string };
     const category = await findCategoryName(body.category);
     if (!category) return NextResponse.json({ error: "Choose an existing category." }, { status: 400 });
-    const projects = await getProjects();
+    const projects = await getProjects({ includeDrafts: true });
     const existingIds = projects.map((project) => project.id);
     const id = body.id?.trim() || createProjectId(body.title, existingIds);
     const mediaUrls = [body.image, ...(body.detailImages ?? [])];
@@ -43,7 +45,13 @@ export async function POST(request: Request) {
       detailImages: body.detailImages,
       detailFrame: body.detailFrame || "wide",
       writeup: body.writeup.trim(),
+      body: body.body ?? null,
+      role: body.role?.trim() || null,
+      duration: body.duration?.trim() || null,
+      skills: body.skills ?? [],
       toolsUsed: body.toolsUsed,
+      cropPosition: body.cropPosition ?? "center",
+      published: body.published ?? true,
     };
 
     const created = await createProject(project);

@@ -47,7 +47,13 @@ export async function PUT(request: Request, { params }: RouteContext) {
       detailImages: body.detailImages,
       detailFrame: body.detailFrame || "wide",
       writeup: body.writeup.trim(),
+      body: body.body ?? null,
+      role: body.role?.trim() || null,
+      duration: body.duration?.trim() || null,
+      skills: body.skills ?? [],
       toolsUsed: body.toolsUsed,
+      cropPosition: body.cropPosition ?? "center",
+      published: body.published ?? true,
     };
     const saved = await updateProject(id, updated);
 

@@ -16,7 +16,13 @@ type ProjectRow = {
   detail_images: string[] | null;
   detail_frame?: string | null;
   writeup: string;
+  body?: Record<string, unknown> | null;
+  role?: string | null;
+  duration?: string | null;
+  skills?: string[] | null;
   tools_used: string[] | null;
+  crop_position?: "top" | "center" | "bottom" | null;
+  is_published?: boolean | null;
   created_at?: string;
 };
 
@@ -58,7 +64,13 @@ function rowToProject(row: ProjectRow): Project {
     detailImages: row.detail_images ?? [],
     detailFrame: row.detail_frame ?? "wide",
     writeup: row.writeup,
+    body: row.body ?? null,
+    role: row.role ?? null,
+    duration: row.duration ?? null,
+    skills: row.skills ?? [],
     toolsUsed: row.tools_used ?? [],
+    cropPosition: row.crop_position ?? "center",
+    published: row.is_published ?? true,
   };
 }
 
@@ -73,7 +85,13 @@ function projectToRow(project: Project): ProjectRow {
     detail_images: project.detailImages,
     detail_frame: project.detailFrame ?? "wide",
     writeup: project.writeup,
+    body: project.body ?? null,
+    role: project.role ?? null,
+    duration: project.duration ?? null,
+    skills: project.skills ?? [],
     tools_used: project.toolsUsed,
+    crop_position: project.cropPosition ?? "center",
+    is_published: project.published ?? true,
   };
 }
 
@@ -85,14 +103,16 @@ export function slugify(title: string): string {
     .replace(/^-|-$/g, "");
 }
 
-export async function getProjects(): Promise<Project[]> {
+export async function getProjects(options: { includeDrafts?: boolean } = {}): Promise<Project[]> {
   const supabase = getSupabaseAdmin();
 
   if (supabase) {
-    const { data, error } = await supabase
+    let query = supabase
       .from(projectsTable)
       .select("*")
       .order("created_at", { ascending: false });
+    if (!options.includeDrafts) query = query.eq("is_published", true);
+    const { data, error } = await query;
 
     if (error) {
       throw new Error(error.message);
@@ -102,18 +122,21 @@ export async function getProjects(): Promise<Project[]> {
   }
 
   const data = await fs.readFile(projectsFile, "utf-8");
-  return JSON.parse(data) as Project[];
+  const projects = JSON.parse(data) as Project[];
+  return options.includeDrafts ? projects : projects.filter((project) => project.published !== false);
 }
 
 export async function saveProjects(projects: Project[]): Promise<void> {
   await fs.writeFile(projectsFile, `${JSON.stringify(projects, null, 2)}\n`, "utf-8");
 }
 
-export async function getProjectById(id: string): Promise<Project | undefined> {
+export async function getProjectById(id: string, options: { includeDrafts?: boolean } = {}): Promise<Project | undefined> {
   const supabase = getSupabaseAdmin();
 
   if (supabase) {
-    const { data, error } = await supabase.from(projectsTable).select("*").eq("id", id).maybeSingle();
+    let query = supabase.from(projectsTable).select("*").eq("id", id);
+    if (!options.includeDrafts) query = query.eq("is_published", true);
+    const { data, error } = await query.maybeSingle();
 
     if (error) {
       throw new Error(error.message);
@@ -122,7 +145,7 @@ export async function getProjectById(id: string): Promise<Project | undefined> {
     return data ? rowToProject(data as ProjectRow) : undefined;
   }
 
-  const projects = await getProjects();
+  const projects = await getProjects({ includeDrafts: options.includeDrafts });
   return projects.find((project) => project.id === id);
 }
 
@@ -139,7 +162,7 @@ export async function createProject(project: Project): Promise<Project> {
     return rowToProject(data as ProjectRow);
   }
 
-  const projects = await getProjects();
+  const projects = await getProjects({ includeDrafts: true });
   projects.unshift(project);
   await saveProjects(projects);
   return project;
@@ -163,7 +186,7 @@ export async function updateProject(id: string, project: Project): Promise<Proje
     return data ? rowToProject(data as ProjectRow) : undefined;
   }
 
-  const projects = await getProjects();
+  const projects = await getProjects({ includeDrafts: true });
   const index = projects.findIndex((item) => item.id === id);
 
   if (index === -1) {
@@ -179,7 +202,7 @@ export async function deleteProject(id: string): Promise<boolean> {
   const supabase = getSupabaseAdmin();
 
   if (supabase) {
-    const existing = await getProjectById(id);
+    const existing = await getProjectById(id, { includeDrafts: true });
 
     if (!existing) {
       return false;
@@ -195,7 +218,7 @@ export async function deleteProject(id: string): Promise<boolean> {
     return true;
   }
 
-  const projects = await getProjects();
+  const projects = await getProjects({ includeDrafts: true });
   const nextProjects = projects.filter((item) => item.id !== id);
 
   if (nextProjects.length === projects.length) {
@@ -228,7 +251,7 @@ async function removeUnusedProjectFiles(deleted: Project, remaining?: Project[])
   if (!supabase) return;
   const candidates = [...new Set([deleted.image, ...deleted.detailImages].map(storagePathFromUrl).filter((path): path is string => Boolean(path)))];
   if (!candidates.length) return;
-  const projects = remaining ?? await getProjects();
+  const projects = remaining ?? await getProjects({ includeDrafts: true });
   const stillUsed = new Set(
     projects.flatMap((project) => [project.image, ...project.detailImages]).map(storagePathFromUrl).filter((path): path is string => Boolean(path)),
   );

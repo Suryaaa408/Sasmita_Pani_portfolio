@@ -8,12 +8,24 @@ create table if not exists public.projects (
   detail_images text[] not null default '{}',
   detail_frame text not null default 'wide',
   writeup text not null,
+  body jsonb,
+  role text,
+  duration text,
+  skills text[],
+  crop_position text not null default 'center' check (crop_position in ('top', 'center', 'bottom')),
+  is_published boolean not null default true,
   tools_used text[] not null default '{}',
   created_at timestamptz not null default now()
 );
 
 alter table public.projects add column if not exists frame text not null default 'portrait';
 alter table public.projects add column if not exists detail_frame text not null default 'wide';
+alter table public.projects add column if not exists body jsonb;
+alter table public.projects add column if not exists role text;
+alter table public.projects add column if not exists duration text;
+alter table public.projects add column if not exists skills text[];
+alter table public.projects add column if not exists crop_position text not null default 'center';
+alter table public.projects add column if not exists is_published boolean not null default true;
 
 create table if not exists public.categories (
   id uuid primary key default gen_random_uuid(),
@@ -95,10 +107,11 @@ on conflict do nothing;
 alter table public.projects enable row level security;
 
 drop policy if exists "Public projects are readable" on public.projects;
-create policy "Public projects are readable"
+drop policy if exists "Published projects are publicly readable" on public.projects;
+create policy "Published projects are publicly readable"
 on public.projects
 for select
-using (true);
+using (is_published = true);
 
 insert into storage.buckets (id, name, public)
 values ('project-media', 'project-media', true)

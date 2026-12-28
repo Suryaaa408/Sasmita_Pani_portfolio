@@ -37,6 +37,7 @@ export function isAllowedToolIconUrl(value: string): boolean {
 
 export function frameAspectRatio(frame?: string, kind: "cover" | "detail" = "cover") {
   const value = frame ?? (kind === "cover" ? "portrait" : "wide");
+  if (value === "original") return "auto";
   const ratios: Record<string, string> = {
     portrait: "4 / 5",
     wide: "16 / 9",

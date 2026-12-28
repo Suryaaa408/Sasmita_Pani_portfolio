@@ -218,7 +218,7 @@ export default function ToolsSkillsManager() {
       {error && <p role="alert" className="mb-4 text-sm font-medium text-red-700">{error}</p>}
       {message && <p role="status" className="mb-4 text-sm font-medium text-maroon">{message}</p>}
       {loading ? <p className="text-sm text-muted">Loading tools and skills...</p> : (
-        <div className="grid gap-8 xl:grid-cols-2">
+        <div className="grid grid-cols-1 gap-10">
           <div>
             <h3 className="label-caps">Tools</h3>
             <form className="mt-4 space-y-3 border border-maroon/10 bg-beige p-4" onSubmit={addTool}>
@@ -249,10 +249,10 @@ export default function ToolsSkillsManager() {
                       </div>
                     </div>
                   ) : (
-                    <div className="flex items-center gap-3">
+                    <div className="flex flex-wrap items-center gap-3">
                       <IconPreview name={tool.name} iconUrl={tool.icon_url} />
-                      <span className="min-w-0 flex-1 text-sm font-semibold text-ink">{tool.name}</span>
-                      <div className="flex items-center gap-1">
+                      <span className="min-w-0 flex-1 basis-[calc(100%-4rem)] break-words text-sm font-semibold text-ink sm:basis-auto">{tool.name}</span>
+                      <div className="ml-auto flex shrink-0 items-center gap-1">
                         <button type="button" title="Move up" aria-label={`Move ${tool.name} up`} disabled={busy || index === 0} onClick={() => void moveItem("tools", index, -1)} className="p-1.5 text-maroon disabled:opacity-30"><ArrowUp size={15} aria-hidden /></button>
                         <button type="button" title="Move down" aria-label={`Move ${tool.name} down`} disabled={busy || index === tools.length - 1} onClick={() => void moveItem("tools", index, 1)} className="p-1.5 text-maroon disabled:opacity-30"><ArrowDown size={15} aria-hidden /></button>
                         <button type="button" title="Edit tool" aria-label={`Edit ${tool.name}`} disabled={busy} onClick={() => { setEditingToolId(tool.id); setEditingToolName(tool.name); setEditingToolIcon(tool.icon_url ?? ""); }} className="p-1.5 text-maroon disabled:opacity-30"><Pencil size={15} aria-hidden /></button>
@@ -273,7 +273,7 @@ export default function ToolsSkillsManager() {
             </form>
             <ul className="mt-4 space-y-2">
               {skills.map((skill, index) => (
-                <li key={skill.id} className="flex items-center gap-3 border border-maroon/12 bg-beige p-3">
+                <li key={skill.id} className="flex flex-wrap items-center gap-3 border border-maroon/12 bg-beige p-3">
                   {editingSkillId === skill.id ? (
                     <>
                       <input value={editingSkillName} onChange={(event) => setEditingSkillName(event.target.value)} aria-label="Edit skill name" className="min-w-0 flex-1 border border-maroon/18 bg-cream px-3 py-2 text-sm outline-none focus:border-maroon" />
@@ -282,7 +282,7 @@ export default function ToolsSkillsManager() {
                     </>
                   ) : (
                     <>
-                      <span className="min-w-0 flex-1 text-sm font-semibold text-ink">{skill.name}</span>
+                      <span className="min-w-0 flex-1 basis-[calc(100%-4rem)] break-words text-sm font-semibold text-ink sm:basis-auto">{skill.name}</span>
                       <button type="button" title="Move up" aria-label={`Move ${skill.name} up`} disabled={busy || index === 0} onClick={() => void moveItem("skills", index, -1)} className="p-1.5 text-maroon disabled:opacity-30"><ArrowUp size={15} aria-hidden /></button>
                       <button type="button" title="Move down" aria-label={`Move ${skill.name} down`} disabled={busy || index === skills.length - 1} onClick={() => void moveItem("skills", index, 1)} className="p-1.5 text-maroon disabled:opacity-30"><ArrowDown size={15} aria-hidden /></button>
                       <button type="button" title="Edit skill" aria-label={`Edit ${skill.name}`} disabled={busy} onClick={() => { setEditingSkillId(skill.id); setEditingSkillName(skill.name); }} className="p-1.5 text-maroon disabled:opacity-30"><Pencil size={15} aria-hidden /></button>

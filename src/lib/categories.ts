@@ -38,7 +38,7 @@ export async function deleteCategory(id: string): Promise<boolean> {
 }
 
 export async function countProjectsUsingCategory(name: string): Promise<number> {
-  const projects = await getProjects();
+  const projects = await getProjects({ includeDrafts: true });
   return projects.filter((project) => project.category.trim().toLowerCase() === name.trim().toLowerCase()).length;
 }
 

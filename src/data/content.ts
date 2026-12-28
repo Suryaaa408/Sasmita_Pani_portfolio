@@ -56,6 +56,12 @@ export type Project = {
   frame?: string;
   detailImages: string[];
   detailFrame?: string;
+  cropPosition?: "top" | "center" | "bottom";
   writeup: string;
+  body?: Record<string, unknown> | null;
+  role?: string | null;
+  duration?: string | null;
+  skills?: string[] | null;
   toolsUsed: string[];
+  published?: boolean;
 };

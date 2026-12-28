@@ -39,13 +39,14 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
         className="group block overflow-hidden border border-maroon/12 bg-cream focus:outline-none focus:ring-2 focus:ring-maroon/35 focus:ring-offset-4 focus:ring-offset-beige"
         aria-label={`View project: ${project.title}`}
       >
-        <div className="relative overflow-hidden bg-sand" style={{ aspectRatio: frameAspectRatio(project.frame, "cover") }}>
+        <div className="relative overflow-hidden bg-sand" style={{ aspectRatio: frameAspectRatio(project.frame === "original" ? "portrait" : project.frame, "cover") }}>
           <Image
             src={project.image}
             alt={project.alt}
             fill
             className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.07] group-focus-visible:scale-[1.07]"
             sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 33vw"
+            style={{ objectPosition: project.cropPosition ?? "center" }}
           />
           <div className="absolute inset-0 border border-transparent bg-maroon/0 transition-all duration-500 group-hover:border-maroon/70 group-hover:bg-maroon/28 group-focus-visible:border-maroon/70 group-focus-visible:bg-maroon/28" />
           <div className="absolute inset-x-5 bottom-5 flex translate-y-3 items-center justify-between gap-4 opacity-0 transition-all duration-500 ease-out group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100">
